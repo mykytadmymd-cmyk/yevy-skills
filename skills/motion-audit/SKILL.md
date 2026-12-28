@@ -3,6 +3,10 @@ name: motion-audit
 description: Audit existing web motion and UI stability: review animations against a craft bar, remove motion that should not exist, find missed opportunities, prove interruptibility, diagnose dropped frames, and hunt layout shift (CLS) with real measurements. Use when asked to review, improve, remove or speed up animations, when content jumps or flickers, when "the button moved when I clicked", or before shipping a motion-heavy surface. For designing new motion use motion-design.
 ---
 
+## Project adaptation (read first)
+
+Use in this Drupal theme's stack: PCSS/CSS (`*.pcss.css` source) and JS behaviors (`*.src.js`/Drupal behaviors), SDC components, and rendered pages. Audit source files and the real rendered behavior; don't "fix" by editing built CSS/JS. Project rules win: AGENTS.md (BEM/SDC ownership, build workflow), motion-design values, accessibility/semantic-html constraints, no JS-animation hacks when CSS suffices.
+
 # Motion Audit
 
 A hunting skill: find motion that hurts, motion that is missing, and layout that moves

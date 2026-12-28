@@ -25,6 +25,7 @@ DDEV, Composer + npm.
   then widen only when the change touches shared code.
 - Exclude generated/vendor output unless asked: `vendor/`, `node_modules/`, `dist/`,
   `build/`, `.git/`, compiled assets.
+- For visual/UX polish audits use `web-design-guidelines` / `frontend-design`; for a11y runtime scans use `accessibility`. This skill covers code correctness/maintainability.
 
 ## Workflow
 

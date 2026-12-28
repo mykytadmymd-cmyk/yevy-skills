@@ -376,3 +376,13 @@ drop per-file attributes:
 - Components that accept `heading_level` must actually render it
   (`<{{ heading_level|default('h2') }}>`); otherwise pages silently lose their h1.
 - **"Unused" media is guilty until proven dead:** grep the theme, `modules/custom`, `config/sync` and DB references (`file_managed`, node bodies) before deleting an asset. Config-referenced images (metatag og_image, admin-theme settings) are invisible to a theme-only grep.
+
+## Project UI conventions (Wartburg)
+
+- **Sources/build:** edit `*.pcss.css` and `*.src.js` only; run `npm run build` in the theme dir. Component CSS variables go at the very top of `*.pcss.css` in a `:root { ... }` block with component-prefixed names (e.g. `--region-header-*`); site-wide tokens live in `src/css/base/variables.css`.
+- **Static media:** logos/banners/carrier/payment (non-field) assets in theme `src/media/`. Reference from Twig as `'/themes/custom/<theme>/src/media/<file>'` (or `directory ~ '/src/media/<file>'` in page templates); from component CSS as `../../../src/media/<file>`. Never scatter PNG/JPG in component dirs.
+- **Icons/images:** prefer `{{ icon(...) }}` / real `<img srcset>` over CSS background images (backgrounds lose semantics/alt/responsiveness); reserve backgrounds for decorative textures/gradients only.
+- **CSS:** BEM class selectors, scoped to component/variant (`.slider--gallery .slider__viewport ...`) so variants don't leak. Nest <=3 levels; nest `@media` inside the selector. Dynamic values in CSS vars. Reuse/create the reusable slider component.
+- **Slider/flicker guard:** flex parents `min-width: 0`; slider `width/max-width: 100%` + `overflow: hidden/clip`; hide extra slides pre-init (`.slider__viewport:not(.swiper-initialized) .swiper-slide + .swiper-slide { display: none; }`); use Swiper `observer`, `observeParents`, `resizeObserver`; call `swiper.update()` after layout settles when needed.
+- **Details:** `border-radius: var(--border-radius)` for small elements; `font-variant-numeric: tabular-nums` and right-align numeric columns; clamp teasers with `-webkit-line-clamp: var(--teaser-lines)`. Respect `prefers-reduced-motion` (transitions/animations only inside `@media (prefers-reduced-motion: no-preference)`); subtle eased motion (150–400ms, dropdowns 150–250ms, stagger 20–60ms).
+- **Native selects:** enhance with Slim Select (`slim-selects.js`); search only when >25 options; catalogue `sort_by` inside filters excluded (header clone owns it).

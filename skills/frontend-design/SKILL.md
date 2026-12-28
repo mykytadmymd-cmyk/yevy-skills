@@ -1,13 +1,13 @@
 ---
 name: frontend-design
 description: >-
-  Guidance for distinctive, intentional visual design when building new UI or
-  reshaping an existing one. Use for aesthetic direction, typography, layout,
-  and avoiding templated defaults on a real product surface.
+  Guidance for distinctive, intentional visual design when building, reviewing,
+  or reshaping UI. Use for aesthetic direction, visual critique/audit, typography,
+  layout, hierarchy, and avoiding templated defaults on a real product surface.
   Examples:
   - user: "design a new landing section" -> direction + token/type/layout plan
   - user: "this UI feels generic" -> critique and concrete visual alternatives
-  - user: "refresh this page's look" -> subject-led design direction before build
+  - user: "audit the design of this page" -> prioritized visual/usability findings
   Never use as a per-change checklist; project AGENTS.md, accessibility,
   semantic-html, and drupal-theming rules win on conflicts.
 ---
@@ -26,6 +26,19 @@ If the brief does not identify what the product or subject matter is, identify i
 ## Design principles
 
 Token system (primitive/semantic/component layers, OKLCH palettes, type ramp, spacing, dark mode, DESIGN.md): `references/design-tokens.md` - read it before establishing or changing a visual system. Type selection, pairing, rhythm, OpenType details, responsive and i18n rules: `references/typography.md`.
+
+### When auditing/improving existing UI
+
+Start by naming what's working, then give concrete fixes (file/component + what to change). Prioritize:
+- **Hierarchy:** one obvious primary action/focal point; reduce competing emphasis (size/weight/color/contrast first, add chrome last).
+- **Clarity:** labels, prices, status, errors, and next steps are obvious without guessing; remove decorative noise that competes with content.
+- **Spacing/type:** consistent scale and rhythm; fix cramped/uneven gaps; line length/readability; no random font sizes/weights.
+- **Color/surfaces:** sufficient contrast; fewer accents; neutral surfaces do most work; borders/shadows used consistently.
+- **States:** hover/focus/active/disabled/loading/empty/error/success all intentional (and accessible).
+- **Responsive reality:** check 320/375px, long text, missing images, and crowded localized labels; no overflow or collapsed tap targets.
+- **Ecommerce surfaces:** product identity, price/availability, key specs, and CTA visible early; trust signals near decision points; checkout/forms minimize friction and explain errors.
+
+Report as: `What works` (brief) -> `Findings` (priority order, `file:line` or component name, issue, concrete fix) -> `Quick wins` / `Bigger changes`.
 
 For web designs, the hero is the first thing viewers will see. Open with the most characteristic thing in the subject's world, in the form that is most appropriate: a headline, an image, an animation, a live demo, an interactive moment, or other treatments. Be deliberate with your choice: a big number with a small label, supporting stats, and a gradient accent is the default treatment, so only use it if that's truly the best option.
 

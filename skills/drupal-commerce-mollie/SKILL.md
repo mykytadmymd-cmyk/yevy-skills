@@ -105,3 +105,9 @@ ssh web "cd tmp/patchcheck && patch -R -p1 --dry-run < ../../patches/mollie-klar
 
 Never `composer reinstall drupal/mollie`: it can half-remove the package (see
 `.ai/LESSONS_LEARNED.md`). `composer install` is the recovery.
+
+## Project commerce notes (Wartburg)
+
+- Keep cart/checkout/coupons/footer-menu/header cart count/comment components intact.
+- BTW/VAT: `btw` EU-VAT tax type applies only when the store has `tax_registrations` (currently `BE`) — without one the plugin returns no zones and no tax is ever charged. `prices_include_tax` is on (shelf prices VAT-inclusive). Verify after tax changes via order refresh (adjustments + unchanged totals), not just config display.
+- Shipping amounts currently carry no BTW extraction — confirm with the accountant before changing.

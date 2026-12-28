@@ -47,7 +47,7 @@ Consent banners (Klaro) overlay a fresh profile and intercept clicks:
 `#klaro button.cn-decline` (or the accept button) before interacting. If a click
 times out with "subtree intercepts pointer events", look for the banner first.
 
-## 3. Timing gates that ban you
+## 3. Timing gates, antibot, and captcha
 
 - Forms protected by Honeypot reject submits faster than `honeypot.settings:time_limit`
   (5 s here), and Perimeter bans the IP on rejection. A sudden site-wide 403
@@ -55,6 +55,7 @@ times out with "subtree intercepts pointer events", look for the banner first.
   `drush watchdog:show` for Perimeter/honeypot before debugging the page.
 - Wait >6 s after load before submitting protected forms in automated runs.
 - Prefer real mouse movement and waits over instant programmatic submits.
+- Antibot/captcha-protected forms cannot be auto-submitted headless (antibot redirect to `/antibot`, FriendlyCaptcha `.HEADLESS_ERROR`): verify required/validation via rendered attributes and form-build probes instead of browser submits. Real mouse movement + waits help antibot time checks, not captcha solving. Headless is fine for render/unsolved/relocation checks; a solved-captcha submit path needs a real browser.
 
 ## 4. Query for every control shape
 
@@ -95,7 +96,8 @@ when the file exists for you.
   (bounding boxes, `scrollWidth == clientWidth`) — DOM assertions miss min-content
   overflow.
 - Console errors.
-- Screenshots at the viewports that matter (desktop + 390px mobile).
+- Screenshots at the viewports that matter (desktop + 390px mobile). For scroll/overlay issues also check a short viewport (e.g. 390x500) and assert which element actually scrolls (`overflow` + `scrollHeight > clientHeight`) and that nothing is clipped.
+- If the correct mobile behavior is a product decision (what scrolls/stays visible/collapses), ask the user instead of guessing.
 - For forms: the submitted values and the resulting state, not just "clicked".
 
 ## Checklist
