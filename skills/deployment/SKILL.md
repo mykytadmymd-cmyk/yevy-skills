@@ -16,8 +16,11 @@ description: >-
 
 # Deployment (GitHub Actions -> server)
 
-Read-only operator's map of the real pipeline. The authoritative detail
-lives in `scripts/DEPLOYMENT.md`; read it before changing any deploy file.
+Read-only operator's map of the real pipeline. This skill carries the
+pipeline map and invariants; `scripts/DEPLOYMENT.md` is the runbook
+supplement (setup, secrets, exclusions, troubleshooting signatures and
+recoveries). `scripts/deploy-release.sh` is the ground truth for step
+order — read it before changing any deploy file.
 Never run a deploy: agents inspect, diagnose and prepare; the user pushes.
 
 ## Ground truth files
@@ -26,7 +29,7 @@ Never run a deploy: agents inspect, diagnose and prepare; the user pushes.
 |---|---|
 | `.github/workflows/deploy.yml` | Triggers, build job, staging/production deploy jobs |
 | `scripts/deploy-release.sh` | What actually runs on the runner and over SSH |
-| `scripts/DEPLOYMENT.md` | Setup, secrets, operations, troubleshooting |
+| `scripts/DEPLOYMENT.md` | Runbook: setup, secrets, exclusions, troubleshooting signatures + recoveries (no step map — that is this skill + the script) |
 | `.deployignore` | Single source of rsync excludes (packaging + live sync) |
 
 The production host is Combell: DNS, SSL, PHP version and SSH keys on the
@@ -54,9 +57,9 @@ The script, in order: validates path/host inputs, configures SSH with a pinned
 host key, unpacks the artifact, rebuilds theme assets and the pinned
 friendly-challenge widget (SHA-256 verified), creates a pre-deploy DB dump when
 server Drush works, rsyncs (content-based `--checksum`, no `--delete`), mirrors
-`config/sync`, runs `drush cr` / `updb -y` / `cim -y`, prunes stale extension
-files, imports `nl`/`de` interface translations, then creates and verifies the
-post-deploy dump.
+`config/sync`, prunes stale code files (Step 5c, before any Drush command),
+runs `drush cr` / `updb -y` / `cim -y`, imports `nl`/`de` interface
+translations, then creates and verifies the post-deploy dump.
 
 ## Invariants (audit any change against these)
 
@@ -69,7 +72,14 @@ post-deploy dump.
   reviewers there; see DEPLOYMENT.md) and only by a `prod` push.
 - The deploy sync never deletes server files: `settings.php`,
   `sites/default/files`, `env/` and `db-backups/` survive. Only `config/sync`
-  is mirrored and extension trees pruned, both with guards.
+  is mirrored and code trees are pruned, both with guards. The prune
+  (Step 5c) covers `modules`, `themes`, `profiles` and `core` extensions plus
+  `vendor` packages, and runs **before any Drush command** — that ordering is
+  load-bearing: a file deleted upstream inside a shipped extension (e.g.
+  `entity.views.inc` in entity 1.9, whose hook moved to `entity.module`)
+  otherwise survives the no-`--delete` sync and fatals the first `drush cr`
+  with a redeclare error. Pruning only ever deletes inside shipped roots;
+  code of extensions absent from the artifact is kept.
 - Nothing is built on the server: `node_modules` never ships, and the server
   has no Node.js (module runtime code must degrade gracefully there).
 - `vendor/` is built in CI from the committed lock; never `composer update`
